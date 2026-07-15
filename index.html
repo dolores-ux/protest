@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="терміни служби">
+<meta name="theme-color" content="#070C18">
+<title>терміни служби</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070C18; --panel:#0B1327; --line:rgba(255,210,74,.16);
+    --amber:#FFD24A; --hero:#FFE9A6; --steel:#7699D6;
+    --coral:#FF6E5C; --green:#5FE39A; --dim:#4A5E86;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:#070C18;overscroll-behavior:none}
+  body{
+    background:var(--bg); color:var(--hero);
+    font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
+    touch-action:manipulation;-webkit-font-smoothing:antialiased;
+  }
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:3;
+    background:radial-gradient(120% 90% at 50% 42%,transparent 55%,rgba(0,0,0,.55) 100%)}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;opacity:.35;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.22) 2px 3px);
+    mix-blend-mode:multiply}
+
+  .screen{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;overflow:hidden;
+    padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 16px)
+            calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 16px)}
+
+  /* тонка смужка автогортання (15с) */
+  .autobar{position:absolute;top:0;left:0;height:3px;width:100%;transform:scaleX(0);
+    transform-origin:left center;background:linear-gradient(90deg,var(--amber),#FF9E3D);
+    box-shadow:0 0 10px rgba(255,210,74,.5);z-index:6}
+  @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+  .titlebar{display:flex;align-items:center;gap:12px;font-size:clamp(11px,2.6vw,15px);
+    color:var(--dim);border-bottom:1px solid var(--line);padding-bottom:12px;
+    flex:0 0 auto;letter-spacing:.02em}
+  .dots{display:flex;gap:7px}
+  .dots i{width:11px;height:11px;border-radius:50%;display:block}
+  .dots i:nth-child(1){background:var(--coral)}
+  .dots i:nth-child(2){background:var(--amber)}
+  .dots i:nth-child(3){background:var(--steel)}
+  .path{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .path b{color:var(--amber);font-weight:600}
+  .live{margin-left:auto;display:flex;align-items:center;gap:7px;color:var(--coral);flex:0 0 auto}
+  .live .blip{width:8px;height:8px;border-radius:50%;background:var(--coral);
+    box-shadow:0 0 10px var(--coral);animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+
+  .stage{flex:1 1 auto;display:flex;align-items:center;justify-content:center;
+    min-height:0;position:relative;overflow:hidden}
+  .card{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(14px,3vh,30px);
+    width:100%;max-width:100%;opacity:0;transform:translateY(10px);
+    transition:opacity .22s ease,transform .22s ease}
+  .card.in{opacity:1;transform:none}
+
+  .meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    font-size:clamp(13px,3.4vw,22px);font-weight:600;letter-spacing:.06em}
+  .pill{padding:.28em .7em;border-radius:6px;border:1.5px solid currentColor;text-transform:uppercase}
+  .code{color:var(--dim);font-weight:500;letter-spacing:.1em}
+
+  .hero{width:100%;line-height:1.02;font-weight:700;letter-spacing:-.01em;color:var(--hero);
+    text-shadow:0 0 22px rgba(255,210,74,.22)}
+  .hero-text{white-space:pre-wrap;word-break:break-word}
+  .cursor{display:inline-block;width:.6em;height:.9em;margin-left:.08em;background:var(--amber);
+    vertical-align:-.06em;box-shadow:0 0 16px rgba(255,210,74,.6);
+    animation:blink 1.05s steps(1) infinite}
+  @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+
+  .note{font-size:clamp(14px,3.6vw,26px);color:var(--steel);font-weight:500;opacity:.95;
+    white-space:pre-wrap;letter-spacing:.01em;line-height:1.25}
+  .note::before{content:"# ";color:var(--dim)}
+
+  .footer{flex:0 0 auto;display:flex;align-items:center;gap:16px;border-top:1px solid var(--line);
+    padding-top:12px;font-size:clamp(11px,2.8vw,15px);color:var(--dim);letter-spacing:.03em}
+  .progress{display:flex;gap:7px;flex-wrap:wrap}
+  .progress i{width:9px;height:9px;border-radius:50%;background:var(--dim);opacity:.4;
+    transition:all .25s ease;display:block}
+  .progress i.on{background:var(--amber);opacity:1;box-shadow:0 0 10px var(--amber);transform:scale(1.15)}
+  .hint{margin-left:auto;display:flex;align-items:center;gap:8px;transition:opacity .5s ease;white-space:nowrap}
+  .hint.hide{opacity:0}
+  .hint .tap{animation:nudge 1.6s ease-in-out infinite;color:var(--amber)}
+  @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+
+  /* кнопка редактора */
+  .edit-btn{position:fixed;z-index:40;right:calc(env(safe-area-inset-right) + 14px);
+    bottom:calc(env(safe-area-inset-bottom) + 14px);width:44px;height:44px;border-radius:50%;
+    border:1px solid var(--line);background:rgba(11,19,39,.55);color:var(--amber);
+    font-size:20px;display:flex;align-items:center;justify-content:center;opacity:.4;
+    backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);transition:opacity .2s}
+  .edit-btn:active{opacity:1}
+
+  /* панель редактора (bottom sheet) */
+  .editor{position:fixed;inset:0;z-index:50;display:none;background:rgba(3,6,14,.72);
+    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  .editor.open{display:block}
+  .sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;overflow-y:auto;
+    background:var(--panel);border-top:1px solid var(--line);border-radius:18px 18px 0 0;
+    padding:calc(env(safe-area-inset-bottom) + 18px) 18px 18px;
+    box-shadow:0 -20px 60px rgba(0,0,0,.6);-webkit-overflow-scrolling:touch}
+  .sheet h2{font-size:16px;color:var(--amber);font-weight:600;letter-spacing:.04em;
+    display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .sheet h2 button{background:none;border:none;color:var(--dim);font-size:22px;line-height:1}
+  .lbl{font-size:12px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;margin:12px 0 5px;display:block}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>*{flex:1 1 120px}
+  select,input,textarea,.ed-btn{font-family:inherit;font-size:15px;color:var(--hero);
+    background:#0A122A;border:1px solid var(--line);border-radius:9px;padding:11px 12px;width:100%}
+  textarea{resize:vertical;min-height:64px;line-height:1.3}
+  select{color:var(--hero)}
+  .ed-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .ed-btn{cursor:pointer;font-weight:600;text-align:center;letter-spacing:.03em;flex:1 1 auto;width:auto}
+  .ed-btn.primary{background:var(--amber);color:#10131c;border-color:var(--amber)}
+  .ed-btn.ghost{background:transparent;color:var(--steel)}
+  .ed-btn.danger{background:transparent;color:var(--coral);border-color:rgba(255,110,92,.4)}
+  .list{margin-top:8px;display:flex;flex-direction:column;gap:8px}
+  .prow{display:flex;align-items:center;gap:10px;background:#0A122A;border:1px solid var(--line);
+    border-radius:9px;padding:9px 10px}
+  .prow .pl{font-size:10px;font-weight:700;letter-spacing:.05em;padding:2px 6px;border-radius:5px;
+    border:1px solid currentColor;flex:0 0 auto}
+  .prow .pm{flex:1 1 auto;font-size:13px;color:var(--hero);white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis}
+  .prow .pa{display:flex;gap:4px;flex:0 0 auto}
+  .prow .pa button{background:none;border:none;color:var(--dim);font-size:17px;width:30px;height:30px;
+    border-radius:7px}
+  .prow .pa button:active{background:rgba(255,255,255,.06);color:var(--hero)}
+  .prow .pa button.del:active{color:var(--coral)}
+  .copybox{width:100%;margin-top:10px;font-size:11px;color:var(--steel);min-height:60px;display:none}
+  .hintline{font-size:11px;color:var(--dim);margin-top:10px;line-height:1.4}
+
+  @media (prefers-reduced-motion:reduce){
+    .card{transition:none}.cursor,.live .blip,.hint .tap{animation:none}.autobar{display:none}
+  }
+</style>
+</head>
+<body>
+  <main class="screen" id="screen">
+    <div class="autobar" id="autobar"></div>
+    <div class="titlebar">
+      <span class="dots"><i></i><i></i><i></i></span>
+      <span class="path">protest:~$ ./<b>терміни_служби</b>.sh</span>
+      <span class="live"><span class="blip"></span>SYSTEM DOWN</span>
+    </div>
+    <section class="stage">
+      <div class="card" id="card">
+        <div class="meta" id="meta"></div>
+        <div class="hero"><span class="hero-text" id="hero"></span><span class="cursor"></span></div>
+        <div class="note" id="note"></div>
+      </div>
+    </section>
+    <div class="footer">
+      <div class="progress" id="progress"></div>
+      <div class="hint" id="hint">торкнись <span class="tap">→</span> далі · сам гортає що 15с</div>
+    </div>
+  </main>
+
+  <button class="edit-btn" id="editBtn" aria-label="Редактор">✎</button>
+
+  <div class="editor" id="editor">
+    <div class="sheet" id="sheet">
+      <h2><span id="edTitle">Додати фразу</span><button id="edClose" aria-label="Закрити">✕</button></h2>
+
+      <span class="lbl">Головний текст (Enter = новий рядок)</span>
+      <textarea id="edMain" placeholder="ТЕРМІНИ СЛУЖБИ&#10;→ NOT FOUND"></textarea>
+
+      <span class="lbl">Пояснення знизу (для перехожих)</span>
+      <input id="edNote" placeholder="коротко, звичайною мовою">
+
+      <div class="row">
+        <div>
+          <span class="lbl">Тип</span>
+          <select id="edLevel">
+            <option>ERROR</option><option>FATAL</option><option>WARN</option>
+            <option>INFO</option><option>OK</option>
+          </select>
+        </div>
+        <div>
+          <span class="lbl">Код (дрібний)</span>
+          <input id="edCode" placeholder="404 / rollback ...">
+        </div>
+      </div>
+
+      <div class="ed-actions">
+        <button class="ed-btn primary" id="edAdd">Додати</button>
+        <button class="ed-btn ghost" id="edClear">Очистити</button>
+      </div>
+
+      <span class="lbl" style="margin-top:18px">Список фраз</span>
+      <div class="list" id="edList"></div>
+
+      <div class="ed-actions" style="margin-top:16px">
+        <button class="ed-btn ghost" id="edCopy">Скопіювати JSON</button>
+        <button class="ed-btn danger" id="edReset">Скинути до початкових</button>
+      </div>
+      <textarea class="copybox" id="edJson" readonly></textarea>
+      <div class="hintline">Зміни зберігаються на цьому пристрої (на GitHub Pages — назавжди).
+        «Скопіювати JSON» — щоб вставити фрази у файл, якщо захочеш зафіксувати їх у коді.</div>
+    </div>
+  </div>
+
+<script>
+/* ── дефолтні фрази (узгоджений фінал) ── */
+const DEFAULTS = [
+  {level:"ERROR", code:"404",     main:"ЧІТКІ ТЕРМІНИ СЛУЖБИ\n→ NOT FOUND", note:"чіткі строки служби досі не визначені — служба «до особливого розпорядження»"},
+  {level:"FATAL", code:"fatal",   main:"ФАТАЛЬНА\nПОМИЛКА",                 note:"звільняти міністра оборони зараз — фатальна помилка"},
+  {level:"WARN",  code:"rollback",main:"ROLLBACK\nРЕФОРМ?",                note:"зміна міністра = відкат оборонних реформ назад"},
+  {level:"INFO",  code:"assign",  main:"ФЕДОРОВ = МО",                     note:"МО = Міністерство оборони. Його місце — там"},
+  {level:"ERROR", code:"403",     main:"ЇБАВ Я ТАКУ\nДЕМОКРАТІЮ",          note:""},
+  {level:"FATAL", code:"panic",   main:"НАХУЯ МЕНІ СИСТЕМА,\nЩО ПРАЦЮЄ\nПРОТИ МЕНЕ", note:""},
+  {level:"WARN",  code:"escalate",main:"А МОЖЕ ПОРА\nКОГОСЬ ІНШОГО\nУ ВІДСТАВКУ?", note:""},
+];
+const KEY = "protest.phrases.v1";
+const AUTO_MS = 15000;
+const COLORS = {ERROR:"var(--coral)",FATAL:"var(--coral)",WARN:"var(--amber)",INFO:"var(--steel)",OK:"var(--green)"};
+
+const mm = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)');
+const reduce = !!(mm && mm.matches);
+
+const screen=document.getElementById('screen'), card=document.getElementById('card'),
+      metaEl=document.getElementById('meta'), heroEl=document.getElementById('hero'),
+      noteEl=document.getElementById('note'), progressEl=document.getElementById('progress'),
+      hintEl=document.getElementById('hint'), stage=document.querySelector('.stage'),
+      autobar=document.getElementById('autobar');
+
+let PHRASES = loadStore();
+let idx=0, typing=null, autoTimer=null, editIndex=null, editorOpen=false;
+
+function loadStore(){
+  try{const raw=localStorage.getItem(KEY);
+    if(raw){const a=JSON.parse(raw); if(Array.isArray(a)&&a.length) return a;}
+  }catch(e){}
+  return DEFAULTS.map(o=>Object.assign({},o));
+}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(PHRASES));}catch(e){}}
+
+function buildDots(){
+  progressEl.innerHTML='';
+  PHRASES.forEach(()=>progressEl.appendChild(document.createElement('i')));
+}
+function fitHero(){
+  const availW=stage.clientWidth*0.94, availH=stage.clientHeight;
+  let size=Math.min(availW/4.2,availH/3.2); if(!(size>0)) size=64;
+  heroEl.style.fontSize=size+'px';
+  let g=400;
+  while(g-->0 && size>16 && (card.scrollHeight>availH || heroEl.scrollWidth>availW)){
+    size-=2; heroEl.style.fontSize=size+'px';
+  }
+}
+function restartBar(){
+  if(reduce) return;
+  autobar.style.animation='none'; void autobar.offsetWidth;
+  autobar.style.animation='grow '+AUTO_MS+'ms linear forwards';
+  autobar.style.animationPlayState = editorOpen ? 'paused' : 'running';
+}
+function scheduleAuto(){
+  clearTimeout(autoTimer);
+  if(editorOpen) return;
+  autoTimer=setTimeout(()=>go(1), AUTO_MS);
+}
+
+function render(i, animate){
+  if(i>=PHRASES.length) i=0; if(i<0) i=PHRASES.length-1; idx=i;
+  const p=PHRASES[i]; clearTimeout(typing);
+  metaEl.innerHTML='<span class="pill" style="color:'+(COLORS[p.level]||'var(--steel)')+'">'+
+    (p.level||'')+'</span><span class="code">· '+(p.code||'')+'</span>';
+  noteEl.textContent=p.note||''; noteEl.style.display=p.note?'':'none';
+  heroEl.textContent=p.main||''; fitHero();
+  [...progressEl.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+
+  if(animate && !reduce){
+    card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
+    const full=p.main||''; heroEl.textContent=''; let c=0;
+    const step=Math.max(8,Math.min(26,360/Math.max(full.length,1)));
+    (function tick(){heroEl.textContent=full.slice(0,++c);
+      if(c<full.length) typing=setTimeout(tick,step);})();
+  }else{card.classList.add('in');}
+  restartBar(); scheduleAuto();
+}
+function go(dir){ render((idx+dir+PHRASES.length)%PHRASES.length, true); poke(); }
+
+let hintTimer;
+function poke(){hintEl.classList.remove('hide');clearTimeout(hintTimer);
+  hintTimer=setTimeout(()=>hintEl.classList.add('hide'),3500);}
+
+/* керування дисплеєм */
+screen.addEventListener('click',()=>{if(editorOpen)return;go(1);});
+document.addEventListener('keydown',e=>{
+  if(editorOpen)return;
+  if(['ArrowRight','ArrowDown',' ','Enter'].includes(e.key)){e.preventDefault();go(1);}
+  if(['ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();go(-1);}
+});
+let sx=0,sy=0;
+screen.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+screen.addEventListener('touchend',e=>{if(editorOpen)return;
+  const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)){e.preventDefault();go(dx<0?1:-1);}
+},{passive:false});
+window.addEventListener('resize',fitHero);
+window.addEventListener('orientationchange',()=>setTimeout(fitHero,250));
+
+/* ── редактор ── */
+const editor=document.getElementById('editor'), sheet=document.getElementById('sheet'),
+      edMain=document.getElementById('edMain'), edNote=document.getElementById('edNote'),
+      edLevel=document.getElementById('edLevel'), edCode=document.getElementById('edCode'),
+      edList=document.getElementById('edList'), edTitle=document.getElementById('edTitle'),
+      edAdd=document.getElementById('edAdd'), edJson=document.getElementById('edJson');
+
+document.getElementById('editBtn').addEventListener('click',e=>{e.stopPropagation();openEditor();});
+document.getElementById('edClose').addEventListener('click',closeEditor);
+editor.addEventListener('click',e=>{if(e.target===editor)closeEditor();});
+sheet.addEventListener('click',e=>e.stopPropagation());
+
+function openEditor(){editorOpen=true;editor.classList.add('open');
+  clearTimeout(autoTimer);if(!reduce)autobar.style.animationPlayState='paused';
+  resetForm();renderList();}
+function closeEditor(){editorOpen=false;editor.classList.remove('open');
+  buildDots();render(Math.min(idx,PHRASES.length-1),false);}
+
+function resetForm(){editIndex=null;edTitle.textContent='Додати фразу';edAdd.textContent='Додати';
+  edMain.value='';edNote.value='';edCode.value='';edLevel.value='ERROR';}
+function fillForm(i){const p=PHRASES[i];editIndex=i;edTitle.textContent='Редагувати #'+(i+1);
+  edAdd.textContent='Зберегти';edMain.value=p.main||'';edNote.value=p.note||'';
+  edCode.value=p.code||'';edLevel.value=p.level||'ERROR';}
+
+edAdd.addEventListener('click',()=>{
+  const main=edMain.value.replace(/\r/g,'').trim(); if(!main)return;
+  const obj={level:edLevel.value,code:edCode.value.trim(),main:main,note:edNote.value.trim()};
+  if(editIndex==null)PHRASES.push(obj); else PHRASES[editIndex]=obj;
+  persist();resetForm();renderList();
+});
+document.getElementById('edClear').addEventListener('click',resetForm);
+
+document.getElementById('edReset').addEventListener('click',()=>{
+  if(confirm('Повернути початкові 7 фраз? Твої зміни зникнуть.')){
+    PHRASES=DEFAULTS.map(o=>Object.assign({},o));persist();resetForm();renderList();}
+});
+document.getElementById('edCopy').addEventListener('click',()=>{
+  const txt=JSON.stringify(PHRASES,null,2);edJson.style.display='block';edJson.value=txt;
+  edJson.select();try{navigator.clipboard&&navigator.clipboard.writeText(txt);}catch(e){}
+});
+
+function renderList(){
+  edList.innerHTML='';
+  PHRASES.forEach((p,i)=>{
+    const row=document.createElement('div');row.className='prow';
+    const col=COLORS[p.level]||'var(--steel)';
+    row.innerHTML=
+      '<span class="pl" style="color:'+col+'">'+(p.level||'')+'</span>'+
+      '<span class="pm">'+ (p.main||'').replace(/\n/g,' ⏎ ').replace(/</g,'&lt;') +'</span>'+
+      '<span class="pa">'+
+        '<button data-a="up" data-i="'+i+'">↑</button>'+
+        '<button data-a="down" data-i="'+i+'">↓</button>'+
+        '<button data-a="edit" data-i="'+i+'">✎</button>'+
+        '<button class="del" data-a="del" data-i="'+i+'">🗑</button>'+
+      '</span>';
+    edList.appendChild(row);
+  });
+}
+edList.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  const i=+b.dataset.i, a=b.dataset.a;
+  if(a==='del'){PHRASES.splice(i,1);if(editIndex===i)resetForm();}
+  else if(a==='up'&&i>0){[PHRASES[i-1],PHRASES[i]]=[PHRASES[i],PHRASES[i-1]];}
+  else if(a==='down'&&i<PHRASES.length-1){[PHRASES[i+1],PHRASES[i]]=[PHRASES[i],PHRASES[i+1]];}
+  else if(a==='edit'){fillForm(i);sheet.scrollTop=0;return;}
+  persist();renderList();
+});
+
+/* не даємо екрану згаснути (де підтримується) */
+(async()=>{try{if('wakeLock'in navigator){
+  let wl=await navigator.wakeLock.request('screen');
+  document.addEventListener('visibilitychange',async()=>{
+    if(document.visibilityState==='visible'){try{wl=await navigator.wakeLock.request('screen');}catch(_){}}});
+}}catch(_){}})();
+
+buildDots();
+render(0,true);
+poke();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHero);
+</script>
+</body>
+</html>
